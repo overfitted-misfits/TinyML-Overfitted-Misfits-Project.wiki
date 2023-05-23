@@ -9,8 +9,8 @@ The code executing has the following properties:
 
 ## Project Directories
 All projects for TinyML are located in the top-level directory `tinyml-project`. Within this directory are the following projects:
-1. `terminal`: this project is completely terminal based.
-1. `web`: this one is able to stream the camera (extremely slowly) to your web browser via a hosted WiFi network and highlight detected faces. Other than this, it is pretty much the same as the `terminal` version.
+1. `terminal`: this project is completely terminal based and uses the FLOAT16 quantized model.
+1. `web`: this one can stream the camera (extremely slowly) to your web browser via a hosted WiFi network and highlight detected faces. Other than this, it is pretty much the same as the `terminal` version, except it uses the INT8 quantized model due to memory constraints.
 
 # Build Projects
 
