@@ -1,7 +1,7 @@
 Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM.
 
 # Build Project
-1. clone: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git
+1. clone: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
 2. Goto project directory: `cd tinyml-project`
 3. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
 4. Setup project: `idf.py set-target esp32 menuconfig`
