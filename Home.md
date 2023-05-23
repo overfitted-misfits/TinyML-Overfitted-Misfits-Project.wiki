@@ -19,9 +19,9 @@ Note that these instructions are the same of each of the projects listed in `tin
 1. clone: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
 2. Goto project directory: `cd tinyml-project/<project_dir>`
 3. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
-4. Setup project: `idf.py set-target esp32 menuconfig`
+4. Setup project: `idf.py set-target esp32`
+5. Inspect menuconfig configurations (no change required): `idf.py menuconfig`  
     Note that I have configured the default menuconfig options to be the ones needed for our project, so there is no need to configure it
-5. Inspect menuconfig configurations (no change required): `idf.py menuconfig`
 5. Build: `idf.py build`
 6. Flash: `idf.py flash -p /dev/ttyUSB0`
 7. Serial Connection: `idf.py -p /dev/ttyUSB0 monitor
