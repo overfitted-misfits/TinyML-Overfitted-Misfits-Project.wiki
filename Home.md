@@ -7,6 +7,7 @@ The code executing has the following properties:
 * It will print the information to the terminal about if the face was recognized and which ID it matched
 * Button press events are 'disabled'
 * Each face detected will have it's faceprint transmitted in JSON format using WiFi sockets
+* Python socket server will receive faceprints, keep them in a datastructure, and compute rolling average and exponential moving average values when a face has been seen by the start node and the end node (time delta is computed and average is computed)
 
 ## JSON format
 Note that the data_length should always be 512 because it is the face embeddings vector data which is stored as a `float` (or `int8` depending on quantized model) and is 512 values.
