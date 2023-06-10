@@ -39,7 +39,7 @@ All projects for TinyML are located in the top-level directory `tinyml-project`.
 1. `python`: this contains the Python scripts that run on a Linux server (such as a Raspberry Pi) that set up a socket server to receive the JSON faceprint data from the ESP devices.
 
 # Build & Run Project
-## Start WiFi & Server
+## Host WiFi & Start Server
 All the ESPs connect to a WiFi network and to a socket server. Note that port 40000 is used for the TCP connection.
 1. Create a WiFi network with SSID `manjaro-hosted`, no password (authentication should be open network), and host IP of `10.42.0.1`.
    * To change the SSID/password information, go to file `tinyml-project/terminal/main/wifi_task.h` and change the `WIFI_SSID`, `WIFI_PASS`, `HOST_IP_ADDR` (to socket server where the python script will be executing), and Auth Type (`CONFIG_ESP_WIFI_AUTH_*`). 
@@ -47,21 +47,21 @@ All the ESPs connect to a WiFi network and to a socket server. Note that port 40
       1. `cd tinyml-project/python/`
       1. `./communication-with-esp-wifi.py`
 
-## Instructions
+## ESP32-CAM Build & Flash
 
 Two ESP32-CAMs are required to run the project in addition to a device that hosts a WiFi network. The WiFi network SSID, password, authentication type, and IP address must be known and configured (see `Start Server` section). A Linux device with Python3 is also needed to run the socket server (which must be running before the ESPs are flashed/powered on due to Python issues in the socket server (a Python problem rather than a project code issue)).
+
+The first ESP must have a device ID of `0`, and the second device must have an ID of `1` set in the code.
+
 1. clone project: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
 2. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
 3. Go to ESP32-CAM project directory: `cd tinyml-project/terminal/`
 ### Configure Code
-4. Edit the code as needed:
-    1. Edit WiFi settings in`tinyml-project/terminal/main/wifi_task.h`
-    1. One ESP MUST be ID `0`
-5. Inspect menuconfig configurations (no change required): `idf.py menuconfig`  
-    Note that I have configured the default menuconfig options to be the ones needed for our project, so there is no need to configure it
-1. Do the following:
-      1. Change the variable `device_id` in `tinyml-project/terminal/main/app_main.cpp` to `0` for the start device or `1` for the end device. Technically, the current implementation allows for any >0 value to be counted as the end device
-      1.  There are other settings that can be configured if desired.
-4. Setup, build, and flash project: `idf.py -p /dev/ttyUSB0 clean set-target esp32 build flash`
-7. Connect Serial Connection: `idf.py -p /dev/ttyUSB0 monitor
+4. Edit WiFi Settings: in `tinyml-project/terminal/main/wifi_task.h` as needed
+4. Setup project: `idf.py clean set-target esp32`
+5. Optionally inspect menuconfig configurations (no change required): `idf.py menuconfig`  
+    Note that I have configured the default menuconfig options to be the ones needed for our project, so there is no need to configure it.
+4. Plug the ESP32-CAM into your computer (USB port) and determine the device file (i.e., `/dev/ttyUSB0` on Linux with no other serial USB devices plugged in)
+5. Build and flash project: `idf.py -p /dev/ttyUSB0 clean set-target esp32 build flash`
+7. Connect Serial Connection: `idf.py -p /dev/ttyUSB0 monitor`
 
