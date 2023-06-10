@@ -1,4 +1,4 @@
-Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM. The code is originally forked from [Espressif's ESP-WHO](https://github.com/espressif/esp-who) repo.
+Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM. The code is originally forked from [Espressif's ESP-WHO](https://github.com/espressif/esp-who) repo. To read the report associated with this project, see [here](https://docs.google.com/document/d/1O9_AuWRwwLX9VsnUjl67EnkJTKhnrq76i84cd50-Urw/edit?usp=sharing).
 
 # Project Directories
 All projects for TinyML are located in the top-level directory `tinyml-project`. Within this directory are the following projects:
@@ -49,7 +49,7 @@ The Python code has the following properties:
 * If a face match was found in data structure for face received from the end device, will compute the rolling average and exponential moving average values (time delta is computed and the average is computed)
 
 ## JSON Format
-Note that the `data_length` should always be 512 for our project because of the ML Model used. The face embedding vector data is stored as a `float` (or `int8` depending on the quantized model).
+Note that the `data_length` should always be 512 for our project because of the ML Model used. Depending on the quantized model, the face embedding vector data is stored as a `float` (or `int8`). For our project, it's always of type `float`.
 ```json
 {
     "device_id": int,
