@@ -1,15 +1,20 @@
 Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM. The code is originally forked from [Espressif's ESP-WHO](https://github.com/espressif/esp-who) repo.
 
 # Current Program/Project Behavior
-The code executing has the following properties:
-* It will enroll the first three faces it sees. This is just for testing and doesn't affect anything
-* It will attempt to recognize/produce face embeddings for any faces seen
-* Button press events are 'disabled'
-* Each face detected will have its faceprint transmitted in JSON format using WiFi sockets (see the JSON Format section)
-* Python socket server will receive faceprints, keep them in a data structure, and compute the rolling average and exponential moving average values when a face has been seen by the start node and the end node (time delta is computed and the average is computed)
+The ESP code executing has the following properties:
+* Will connect to a WiFi network
+* Will detect all faces in an image and then produce faceprints/embeddings of 512 vectors for each
+* Each faceprint will be transmitted over port 40000 in a JSON string format to a socket server (see the JSON Format section)
+
+The Python code has the following properties:
+* Python socket server will receive faceprints in JSON format
+* Will store faceprints in a Python map (hash table) with the nanosecond timestamp they were received as the key
+* Will keep track of which device (start or end device/ESP) send each faceprint
+* Will compute face similarity for each faceprint received with each stored in the data structure and will appropriately add the face (fi from device 0 and no duplicates exist in the data structure) or remove the faceprint if there is a match in the data structure and the faceprint was received from device 1 (end device)
+* If a face match was found in data structure for face received from the end device, will compute the rolling average and exponential moving average values (time delta is computed and the average is computed)
 
 ## JSON Format
-Note that the `data_length` should always be 512 for our project because of the ML Model used. The face embeddings vector data is stored as a `float` (or `int8` depending on the quantized model).
+Note that the `data_length` should always be 512 for our project because of the ML Model used. The face embedding vector data is stored as a `float` (or `int8` depending on the quantized model).
 ```json
 {
     "device_id": int,
