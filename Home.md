@@ -20,7 +20,7 @@ Two ESP32-CAMs are required to run the project in addition to a device that host
 
 The first ESP must have a device ID of `0`, and the second device must have an ID of `1` set in the code.
 
-1. clone project: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
+1. clone project: `git clone --recursive git@github.com:overfitted-misfits/TinyML-Overfitted-Misfits-Project.git`
 2. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
 3. Go to ESP32-CAM project directory: `cd tinyml-project/terminal/`
 4. Edit WiFi Settings: in `tinyml-project/terminal/main/wifi_task.h` as needed
