@@ -1,16 +1,15 @@
-Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM.
+Welcome to TinyML (EEP595) Team Overfitted Misfits project repo. This repo is a fork of ESP-WHO and will include our project code relating to the ESP32-CAM. The code is originally forked from [Espressif's ESP-WHO](https://github.com/espressif/esp-who) repo.
 
 # Current Program/Project Behavior
 The code executing has the following properties:
 * It will enroll the first three faces it sees. This is just for testing and doesn't affect anything
-* It will attempt to recognize any faces seen after the first 3
-* It will print the information to the terminal about if the face was recognized and which ID it matched
+* It will attempt to recognize/produce face embeddings for any faces seen
 * Button press events are 'disabled'
-* Each face detected will have it's faceprint transmitted in JSON format using WiFi sockets
-* Python socket server will receive faceprints, keep them in a datastructure, and compute rolling average and exponential moving average values when a face has been seen by the start node and the end node (time delta is computed and average is computed)
+* Each face detected will have its faceprint transmitted in JSON format using WiFi sockets (see the JSON Format section)
+* Python socket server will receive faceprints, keep them in a data structure, and compute the rolling average and exponential moving average values when a face has been seen by the start node and the end node (time delta is computed and the average is computed)
 
-## JSON format
-Note that the data_length should always be 512 because it is the face embeddings vector data which is stored as a `float` (or `int8` depending on quantized model) and is 512 values.
+## JSON Format
+Note that the `data_length` should always be 512 for our project because of the ML Model used. The face embeddings vector data is stored as a `float` (or `int8` depending on the quantized model).
 ```json
 {
     "device_id": int,
@@ -29,28 +28,35 @@ For example, a valid JSON object should look like this:
 }
 ```
 
-## Project Directories
+# Project Directories
 All projects for TinyML are located in the top-level directory `tinyml-project`. Within this directory are the following projects:
-1. `terminal`: this project is completely terminal based and uses the FLOAT16 quantized model.
-1. `python`: this contains the python scripts that set up a socket server to receive the JSON faceprint data from the ESP devices
+1. `terminal`: this is the ESP32-CAM TinyML project and is completely terminal-based.
+1. `python`: this contains the Python scripts that run on a Linux server (such as a Raspberry Pi) that set up a socket server to receive the JSON faceprint data from the ESP devices.
 
-# Build Projects
+# Build & Run Project
+## Start WiFi & Server
+All the ESPs connect to a WiFi network and to a socket server. Note that port 40000 is used for the TCP connection.
+1. Create a WiFi network with SSID `manjaro-hosted`, no password (authentication should be open network), and host IP of `10.42.0.1`.
+   * To change the SSID/password information, go to file `tinyml-project/terminal/main/wifi_task.h` and change the `WIFI_SSID`, `WIFI_PASS`, `HOST_IP_ADDR` (to socket server where the python script will be executing), and Auth Type (`CONFIG_ESP_WIFI_AUTH_*`). 
+1. Start the Python socket server (must be done before powering-on the ESPs!):
+      1. `cd tinyml-project/python/`
+      1. `./communication-with-esp-wifi.py`
 
 ## Instructions
-Note that these instructions are the same of each of the projects listed in `tinyml-project` except for step #2 where you must replace `<project_dir>` with the actual directory of the project desired.
-1. clone: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
-2. Goto project directory: `cd tinyml-project/<project_dir>`
-3. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
-4. Setup project: `idf.py set-target esp32`
+
+Two ESP32-CAMs are required to run the project in addition to a device that hosts a WiFi network. The WiFi network SSID, password, authentication type, and IP address must be known and configured (see `Start Server` section). A Linux device with Python3 is also needed to run the socket server (which must be running before the ESPs are flashed/powered on due to Python issues in the socket server (a Python problem rather than a project code issue)).
+1. clone project: `git clone --recursive git@github.com:overfitted-misfits/esp-who.git`
+2. Be sure to have [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/#manual-installation) installed and source it first!
+3. Go to ESP32-CAM project directory: `cd tinyml-project/terminal/`
+### Configure Code
+4. Edit the code as needed:
+    1. Edit WiFi settings in`tinyml-project/terminal/main/wifi_task.h`
+    1. One ESP MUST be ID `0`
 5. Inspect menuconfig configurations (no change required): `idf.py menuconfig`  
     Note that I have configured the default menuconfig options to be the ones needed for our project, so there is no need to configure it
 1. Do the following:
-      1. Change the variable `device_id` in `tinyml-project/terminal/main/app_main.cpp` to `0` for start device or `1` for the end device. Technically, the current implementation allows for any >0 value to be counted as the end device
-      1. Change the WiFI `WIFI_SSID`, `WIFI_PASS`, `HOST_IP_ADDR` (to socket server where the python script will be executing), and Auth Type (`CONFIG_ESP_WIFI_AUTH_*`) in `tinyml-project/terminal/main/wifi_task.h`. There are other settings that can be configured if desired.
-5. Build: `idf.py build`
-6. Flash: `idf.py flash -p /dev/ttyUSB0`
-7. Serial Connection: `idf.py -p /dev/ttyUSB0 monitor
-8. [NOTE]: commands 5-7 can be combined into one: `idf.py -p /dev/ttyUSB0 build flash monitor`. Sometimes the monitor fails for some reason; try just the `monitor` part again.
-1. Run the Python socket server:
-      1. `cd ../python/`
-      1. `./communication-with-esp-wifi.py`
+      1. Change the variable `device_id` in `tinyml-project/terminal/main/app_main.cpp` to `0` for the start device or `1` for the end device. Technically, the current implementation allows for any >0 value to be counted as the end device
+      1.  There are other settings that can be configured if desired.
+4. Setup, build, and flash project: `idf.py -p /dev/ttyUSB0 clean set-target esp32 build flash`
+7. Connect Serial Connection: `idf.py -p /dev/ttyUSB0 monitor
+
